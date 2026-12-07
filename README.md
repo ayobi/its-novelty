@@ -25,19 +25,29 @@ from its ITS2 sequence; that needs further taxonomic study.
 
 The first version of this work, *A calibrated novelty flag for fungal ITS metabarcoding*
 (bioRxiv, doi:10.64898/2026.07.29.741524), is tagged `v0.1.0`; the version resubmitted in
-October 2026 is `v0.2.0`; this revision is `v0.3.0`, archived on Zenodo (doi: TODO).
+October 2026 is `v0.2.0`; the results of the revised paper were produced with `v0.3.0`,
+archived on Zenodo (doi:10.5281/zenodo.24924868).
 
 ## Requirements
 
-- Linux (the analyses were run on Linux; macOS is untested)
+- Linux or macOS (the analyses were run on Linux; the self-tests below also pass on
+  macOS 13 on an Intel Mac)
 - Python 3 with numpy and matplotlib
 - vsearch v2.31.0 or later
 - ITSx (for the reference) and ITSxRust v0.3.0 (for amplicons), with the fungal profiles of ITSx
 - for the PROTAX-fungi comparison only: PROTAX-fungi version 1 with Perl 5
 - to rebuild the soil ASVs only: cutadapt v4.4, DADA2 v1.38.0 on R 4.5.3
 
-Regenerating every number takes about half an hour on 32 threads; peak memory: TODO.
-The scripts are command-line scripts, not a packaged program.
+Given the PROTAX-fungi runs and the GlobalFungi search, which are run separately,
+`refresh_numbers.sh` regenerates the numbers of the benchmark and the soil analysis in about
+2.5 minutes on 32 threads, with a peak memory of about 1.1 GB; the negative control takes
+about 2 minutes. The scripts are command-line scripts, not a packaged program.
+
+To check an installation, run the two self-tests. They use made-up data, need only vsearch
+and Python 3 with numpy and matplotlib, take about a minute, and end with `PASS`:
+
+    bash code/tiers/tests/selftest_tiers.sh
+    bash code/negative_control/tests/selftest.sh
 
 ## Layout
 
@@ -110,7 +120,7 @@ variables; apart from `SOIL`, the defaults are the author's run folders.
 | `SPLITS` | `out_lso_its2/`, `out_lgo_its2/` | `code/prep_split.py --mode lso`, `--mode lgo` |
 | `NEWSPLITS` | `out_loo_its2/`, `out_lfo_its2/` | `code/prep_split.py --mode loo`, `--mode lfo` |
 | `PROTAX` | `protax_lso/`, `protax_lgo/`, each with `scores_genus.tsv` | `code/protax/` (see its README) |
-| `SOIL` | ITS2 of the soil ASVs, default `data/asvs_its2_itsx.fasta` | ITSxRust v0.3.0, `itsxrust extract --region its2` |
+| `SOIL` | ITS2 of the soil ASVs, default `data/asvs_its2_itsx.fasta` | ITSxRust v0.3.0, `itsxrust extract --hmm F.hmm --region its2 --write-skipped asvs_itsx_skipped.fasta` |
 | `GFDIR` | GlobalFungi search output (`gf_*_vs_all.hits`) and `dada2_out/` | `code/gf_recurrence.sh`, `code/dada2_its2.R` |
 | `THREADS`, `OUT` | threads (32) and output folder (`refresh`) | |
 
