@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 
 COLS = {"identified, right": "#009E73", "identified, wrong": "#E69F00",
         "unresolved, includes the true taxon": "#BBBBBB", "unresolved, misses the true taxon": "#666666",
-        "unresolved, could be any taxon": "#EDEDED", "called absent": "#0072B2"}
+        "unresolved, could be any taxon": "#EDEDED", "declared absent": "#0072B2"}
 
 def table(prefix):
     t = {}

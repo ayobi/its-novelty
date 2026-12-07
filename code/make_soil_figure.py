@@ -2,10 +2,11 @@
 """Soil figure.
 
 A  what the 5,521 ASVs were, by ASV and by reads (fungal ITS2 recovered by ITSxRust; the
-   rest sorted by their 5.8S end), and how the fungal ITS2 ASVs were called at alpha = 0.10
-B  ASVs called absent (alpha = 0.05) against the other fungal ITS2 ASVs: share recurring
-   among GlobalFungi's unnamed variants, and share matching a named species-hypothesis
-   representative (>= 97% identity over >= 90% of the GlobalFungi sequence)
+   rest sorted by their 5.8S end), and the three-outcome identification of the fungal ITS2
+   ASVs at alpha = 0.10
+B  ASVs declared absent (alpha = 0.05) against the other fungal ITS2 ASVs: share recurring
+   among GlobalFungi variants not assigned to a species hypothesis (SH), and share matching
+   an SH representative (>= 97% identity over >= 90% of the GlobalFungi sequence)
 
   python make_soil_figure.py --kept asvs_its2_itsx.fasta --skipped asvs_itsx_skipped.fasta \\
       --abundance data/asv_abundance.tsv --calls refresh/results/soil_itsx_a0.10_apply_a0.1.tsv \\
@@ -94,11 +95,11 @@ def main():
     ax[0].legend(h2, [c for c, _ in CALLS], loc="lower left", bbox_to_anchor=(0.0, -0.36), ncol=3, frameon=False)
     ax[0].set_title("A", loc="left", fontweight="bold", pad=22)
 
-    groups = ["recur among\nunnamed variants", "match a named\nspecies hypothesis"]
+    groups = ["recur among variants\nwithout an SH", "match an SH\nrepresentative"]
     absent = [t3[("unnamed", "flagged")][1], t3[("named", "flagged")][1]]
     other = [t3[("unnamed", "non-flagged")][1], t3[("named", "non-flagged")][1]]
     x = np.arange(2); w = 0.36
-    b1 = ax[1].bar(x - w / 2, absent, w, color="#0072B2", label=f"called absent ({t3[('unnamed', 'flagged')][0]:,})")
+    b1 = ax[1].bar(x - w / 2, absent, w, color="#0072B2", label=f"declared absent ({t3[('unnamed', 'flagged')][0]:,})")
     b2 = ax[1].bar(x + w / 2, other, w, color="#BBBBBB", label=f"other fungal ASVs ({t3[('unnamed', 'non-flagged')][0]:,})")
     for bars in (b1, b2):
         for b in bars:

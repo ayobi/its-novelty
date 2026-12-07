@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Figure 1: how the calls work.
+"""Figure 1: how the absence test and the three-outcome identification work.
 
 A  best-hit identity of known-genus queries (held-out species: their genus is in the
-   reference) and held-out-genus queries, with the cutoff the absence call derives at
-   alpha = 0.05 and the familiar 97% for comparison (real data)
-B  three-level calls on three illustrative queries: candidate genera within d points of
+   reference) and held-out-genus queries, with the cutoff the absence test derives at
+   alpha = 0.05 (real data)
+B  three-outcome identification of three illustrative queries: candidate genera within d points of
    the best hit form the set; one genus = identified, several = unresolved, a best hit
    below the absence cutoff = absent (schematic; d and the cutoff are the paper's values)
 
@@ -50,11 +50,9 @@ def main():
     top = ax[0].get_ylim()[1]
     ax[0].set_ylim(0, top * 1.5)
     ax[0].axvline(c05, color="black", lw=1.1, ymax=0.72)
-    ax[0].axvline(97, color="0.45", lw=1, ls=":", ymax=0.72)
     tr = ax[0].get_xaxis_transform()
     ax[0].text(c05, 0.735, f"cutoff at \u03b1 = 0.05\n({c05:.1f}%)", transform=tr, ha="center", va="bottom", fontsize=6.4)
-    ax[0].text(97, 0.735, "97%", transform=tr, ha="center", va="bottom", fontsize=6.4, color="0.35")
-    ax[0].text(48.6, top * 0.98, f"called absent:\n{fa05:.0%} of present\n{de05:.0%} of removed",
+    ax[0].text(48.6, top * 0.98, f"declared absent:\n{fa05:.0%} of present\n{de05:.0%} of removed",
                ha="left", va="top", fontsize=6.1)
     ax[0].set_xticks([46, 50, 60, 70, 80, 90, 100]); ax[0].set_xticklabels(["no\nhit", "50", "60", "70", "80", "90", "100"])
     ax[0].set_xlim(43.5, 101)

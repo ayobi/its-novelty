@@ -39,7 +39,7 @@ search() {   # name queries refs
   mv "$OUT/hits/$1.tsv.gz.part" "$OUT/hits/$1.tsv.gz"
 }
 best() {     # name rank taxonomy queries
-  zcat "$OUT/hits/$1.tsv.gz" | python3 "$T/best_per_taxon.py" --taxonomy "$3" --rank "$2" \
+  gzip -dc "$OUT/hits/$1.tsv.gz" | python3 "$T/best_per_taxon.py" --taxonomy "$3" --rank "$2" \
     --queries "$4" --out "$OUT/best/$1_$2.tsv"
 }
 besthits() { # best table -> (query, taxon, identity) rows for compare_protax_conformal.py

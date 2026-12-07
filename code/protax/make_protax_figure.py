@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Manuscript figure for the PROTAX-fungi comparison, from compare_protax_conformal.py output.
 
-A  Operating points. ROC curves (share of known-genus queries called absent against
-   share of held-out-genus queries called absent) for best-hit identity and PROTAX's
+A  Operating points. ROC curves (share of known-genus queries declared absent against
+   share of held-out-genus queries declared absent) for best-hit identity and PROTAX's
    absence probability, with where each decision rule lands: PROTAX's own probability
-   cutoffs, and the conformal call at alpha = 0.05 and 0.10 on either score.
-B  Lists. Share of absence calls that are wrong, against the share of held-out-genus
+   cutoffs, and the conformal absence test at alpha = 0.05 and 0.10 on either score.
+B  Lists. Share of absence decisions that are wrong, against the share of held-out-genus
    queries in the sample: PROTAX's own expected-error selection (stated: 5% wrong),
-   PROTAX >= 0.95, and the conformal call at alpha = 0.05 on either score.
+   PROTAX >= 0.95, and the conformal absence test at alpha = 0.05 on either score.
 
   python make_protax_figure.py --results results/protax_vs_conformal --out figures/fig_protax
 """
@@ -63,23 +63,23 @@ def main():
         fa, de = float(r["false_absence_known"]), float(r["detection_heldout"])
         ax[0].plot(fa, de, "^", mfc="white", mec=RED, mew=1.2, ms=6, zorder=3)
         ax[0].annotate(f"P \u2265 {t:g}", (fa, de), xytext=(5, -10), textcoords="offset points", fontsize=7, color=RED)
-    ax[0].plot([], [], "o", color=BLUE, mec="black", mew=0.6, ms=5, label="conformal call on identity")
-    ax[0].plot([], [], "s", color=RED, mec="black", mew=0.6, ms=5, label="conformal call on PROTAX")
+    ax[0].plot([], [], "o", color=BLUE, mec="black", mew=0.6, ms=5, label="absence test, identity")
+    ax[0].plot([], [], "s", color=RED, mec="black", mew=0.6, ms=5, label="absence test, PROTAX")
     ax[0].plot([], [], "^", mfc="white", mec=RED, mew=1.2, ms=6, label="PROTAX probability cutoff")
     for al in (0.05, 0.10):
         ax[0].text(al, 0.785, f"\u03b1 = {al:g}", fontsize=6.5, color="0.45", ha="center", va="top",
                    bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
     ax[0].set_xlim(0, a.xmax); ax[0].set_ylim(0, 0.8)
-    ax[0].set_xlabel("share of known-genus queries called absent")
-    ax[0].set_ylabel("share of held-out-genus queries called absent")
+    ax[0].set_xlabel("share of known-genus queries declared absent")
+    ax[0].set_ylabel("share of held-out-genus queries declared absent")
     ax[0].legend(loc="lower right", frameon=False)
     ax[0].set_title("A", loc="left", fontweight="bold")
 
     # ---- B: lists
-    lines = [("PROTAX expected FDR<=0.05", RED, ":", "^", "PROTAX's own list, stated 5% wrong"),
+    lines = [("PROTAX expected FDR<=0.05", RED, ":", "^", "PROTAX list, stated 5% wrong"),
              ("PROTAX P>=0.95", RED, "-", "^", "PROTAX P(absent) \u2265 0.95"),
-             ("conformal PROTAX a=0.05", RED, "--", "s", "conformal call on PROTAX, \u03b1 = 0.05"),
-             ("conformal identity a=0.05", BLUE, "-", "o", "conformal call on identity, \u03b1 = 0.05")]
+             ("conformal PROTAX a=0.05", RED, "--", "s", "absence test, PROTAX, \u03b1 = 0.05"),
+             ("conformal identity a=0.05", BLUE, "-", "o", "absence test, identity, \u03b1 = 0.05")]
     for m, col, ls, mk, lab in lines:
         r = sorted((x for x in mix if x["method"] == m), key=lambda x: float(x["pi"]))
         pi = [float(x["pi"]) for x in r]
@@ -92,8 +92,8 @@ def main():
     ax[1].set_xscale("log"); ax[1].set_xticks(ticks); ax[1].set_xticklabels([f"{t:g}" for t in ticks]); ax[1].minorticks_off()
     ax[1].set_ylim(0, 1)
     ax[1].set_xlabel("share of held-out-genus queries in the sample")
-    ax[1].set_ylabel("share of absence calls that are wrong")
-    ax[1].legend(loc="lower left", bbox_to_anchor=(0.0, 0.1), frameon=False)
+    ax[1].set_ylabel("share of absence decisions that are wrong")
+    ax[1].legend(loc="lower left", bbox_to_anchor=(0.0, 0.06), frameon=False)   # clear of the lines
     ax[1].set_title("B", loc="left", fontweight="bold")
 
     fig.tight_layout()
