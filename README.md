@@ -30,7 +30,7 @@ archived on Zenodo (doi:10.5281/zenodo.24924868). Later versions change no scrip
 adds the seeds of the splits to this README, and the soil ASVs as DADA2 gave them.
 
 To run the method on your own sequences, use [ITSure](https://github.com/ayobi/ITSure). It
-packages these steps as one command and gives the same results.
+packages these steps as one command. With `itsure build --as-paper` it gives the results of the paper.
 
 ## Requirements
 
