@@ -26,7 +26,11 @@ from its ITS2 sequence; that needs further taxonomic study.
 The first version of this work, *A calibrated novelty flag for fungal ITS metabarcoding*
 (bioRxiv, doi:10.64898/2026.07.29.741524), is tagged `v0.1.0`; the version resubmitted in
 October 2026 is `v0.2.0`; the results of the revised paper were produced with `v0.3.0`,
-archived on Zenodo (doi:10.5281/zenodo.24924868).
+archived on Zenodo (doi:10.5281/zenodo.24924868). Later versions change no script: `v0.3.2`
+adds the seeds of the splits to this README, and the soil ASVs as DADA2 gave them.
+
+To run the method on your own sequences, use [ITSure](https://github.com/ayobi/ITSure). It
+packages these steps as one command and gives the same results.
 
 ## Requirements
 
@@ -56,8 +60,9 @@ and Python 3 with numpy and matplotlib, take about a minute, and end with `PASS`
     code/tiers/               three-outcome identification and genus pairs (see its README)
     code/negative_control/    non-target and erroneous sequences, Table S4 (see its README)
     code/refresh_numbers.sh   regenerates every number in the paper
-    data/                     soil ASVs: ITS2 from ITSxRust, ASVs without an ITS2 call,
-                              read counts; tables from the first version
+    data/                     soil ASVs: as DADA2 gave them (asvs.fasta), their ITS2 from
+                              ITSxRust, ASVs without an ITS2 call, read counts; tables from
+                              the first version
     figures/                  Figures 1 to 4 of the paper
     logs/, taxa/              first-version run logs and MycoAI label space
 
@@ -72,7 +77,7 @@ but whose own species was removed) and a reference to search. Both are built fro
    (here `unite.ITS2.fasta`; the paper used release 19.02.2025).
 2. Calibration split and reference backbone:
 
-       python3 code/prep_split.py --input unite.ITS2.fasta --out out_lso_its2 --mode lso
+       python3 code/prep_split.py --input unite.ITS2.fasta --out out_lso_its2 --mode lso --seed 42
        python3 code/prep_split.py --input unite.ITS2.fasta --out out_lgo_its2 --mode lgo
        vsearch --usearch_global out_lso_its2/queries.fasta --db out_lso_its2/refs.fasta --id 0.5 \
            --maxaccepts 0 --maxrejects 0 --threads 32 --quiet \
@@ -117,21 +122,21 @@ variables; apart from `SOIL`, the defaults are the author's run folders.
 
 | variable | points to | made by |
 |---|---|---|
-| `SPLITS` | `out_lso_its2/`, `out_lgo_its2/` | `code/prep_split.py --mode lso`, `--mode lgo` |
+| `SPLITS` | `out_lso_its2/`, `out_lgo_its2/` | `code/prep_split.py --mode lso --seed 42`, `--mode lgo` |
 | `NEWSPLITS` | `out_loo_its2/`, `out_lfo_its2/` | `code/prep_split.py --mode loo`, `--mode lfo` |
 | `PROTAX` | `protax_lso/`, `protax_lgo/`, each with `scores_genus.tsv` | `code/protax/` (see its README) |
-| `SOIL` | ITS2 of the soil ASVs, default `data/asvs_its2_itsx.fasta` | ITSxRust v0.3.0, `itsxrust extract --hmm F.hmm --region its2 --write-skipped asvs_itsx_skipped.fasta` |
+| `SOIL` | ITS2 of the soil ASVs, default `data/asvs_its2_itsx.fasta` | ITSxRust v0.3.0, `itsxrust extract --input data/asvs.fasta --hmm F.hmm --region its2 --plain-ids --output asvs_its2_itsx.fasta --write-skipped asvs_itsx_skipped.fasta` |
 | `GFDIR` | GlobalFungi search output (`gf_*_vs_all.hits`) and `dada2_out/` | `code/gf_recurrence.sh`, `code/dada2_its2.R` |
 | `THREADS`, `OUT` | threads (32) and output folder (`refresh`) | |
 
 Each split folder holds `queries.fasta`, `refs.fasta` and `taxonomy.tsv`, built with a
 fixed seed from the ITS2 of the UNITE general release 19.02.2025 (extracted with ITSx):
 
-    python3 code/prep_split.py --input unite.ITS2.fasta --out out_lso_its2 --mode lso
+    python3 code/prep_split.py --input unite.ITS2.fasta --out out_lso_its2 --mode lso --seed 42
 
-and likewise with `--mode lgo`, `loo` and `lfo`. Table S2 comes from the same script run
-on splits built from the 20,144 ITS2 sequences that UNITE designates as reference
-sequences.
+and with `--mode lgo`, `loo` and `lfo` at the default seed, 0. Table S2 comes from the same
+script run on splits built from the 20,144 ITS2 sequences that UNITE designates as reference
+sequences, all four at the default seed.
 
 All four figures of the paper are then drawn from the results with
 
@@ -145,6 +150,15 @@ qualifying hit are kept with identity 0. vsearch's search remains heuristic, so 
 guarantee that every pair above the floor is found. Stopping at the first hit above the
 floor, as the first version did, returned a worse match than the best one for 34% of
 held-out-species queries and 60% of held-out-genus queries.
+
+**The held-out-species split has its own seed.** It was drawn with `--seed 42`, every other
+split with the default, 0. Without it, the script holds out 3,264 sequences instead of 3,170,
+and the numbers change a little. The guarantee is the same with any seed.
+
+**There are two files of soil ASVs.** `data/asvs.fasta` holds them as DADA2 gave them, and is
+the input of ITSxRust. `data/asvs_its2.fasta` holds the same ASVs with their ends trimmed by
+cutadapt (`logs/its2_trim.log`), for the GlobalFungi search. ITSxRust finds fewer ITS2 in that
+file (4,354 instead of 4,605), because some of the LSU ends it looks for are gone.
 
 **ITS2 is cut the same way on both sides.** The reference was delimited with ITSx and the
 soil ASVs with ITSxRust using ITSx's fungal profiles, which also sets aside amplicons with no
